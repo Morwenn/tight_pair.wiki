@@ -18,3 +18,16 @@ explicit_vs_implicit_brace_init({{}, {}});
 ```
 
 Clang and MSVC both pick the second overload.
+
+### Checking for `noexcept`
+
+Consider the following class:
+
+```cpp
+struct PotentiallyThrowing
+{
+    constexpr PotentiallyThrowing() noexcept(false) {};
+};
+```
+
+Despite the `noexcept(false)`, some compilers consider that `std::is_nothrow_default_constructible_v<PotentiallyThrowing>` is `true`, and that behaviour extends to `cruft::tight_pair` when it wraps `PotentiallyThrowing`. This is an issue with an old standard decision considering that constant expression were always `noexcept`. This was changed back in C++17, but some compilers didn't adapt right away - most notably GCC prior to version 9 -, leading to this odd behaviour.
